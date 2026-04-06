@@ -1,0 +1,15 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "description": "Server backend parralel block",
+  "main": "server.js",
+  "scripts": {
+    "test": "node server.js",
+    "start": "node server.js"
+  },
+  "author": "Siddhant Shetty",
+  "license": "ISC",
+  "dependencies": {
+    "node-hid": "^3.3.0"
+  }
+}
