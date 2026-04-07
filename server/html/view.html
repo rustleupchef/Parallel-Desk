@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        .content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .content div {
+            margin: 10px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            width: 80%;
+            word-wrap: break-word;
+        }
+    </style>
+    <script>
+        async function fetchData() {
+            try {
+                const response = await fetch('/data');
+                const data = await response.json();
+                document.querySelector('.content').innerHTML = ''; // Clear previous data
+                data.forEach(entry => {
+                    const div = document.createElement('div');
+                    div.textContent = JSON.stringify(entry, null, "\t");
+                    document.querySelector('.content').appendChild(div);
+                });
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        }
+        
+        setInterval(fetchData, 100);
+    </script>
+</head>
+    <div class="content"></div>
+</html>
