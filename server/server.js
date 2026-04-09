@@ -28,37 +28,33 @@ const HID_KEYCODES = {
 const MOUSE_BUTTONS = ["Left", "Right", "Middle", "Back", "Forward"];
 
 function transformMouseData(data) {
-    const interpreted = { type: "mouse_data", fields: [] };
+    const interpreted = { type: "mouse", fields: [] };
 
     if (data.length >= 1) {
         const buttons = data[0];
         const pressed = MOUSE_BUTTONS.filter((_, i) => buttons & (1 << i));
         interpreted.fields.push({
             name: "Buttons",
-            raw: `0x${buttons.toString(16).padStart(2, "0")}`,
             value: pressed.length ? pressed.join(" + ") : "None",
-            bits: buttons.toString(2).padStart(8, "0"),
         });
     }
     if (data.length >= 3) {
         const dx = data[1] > 127 ? data[1] - 256 : data[1];
         const dy = data[2] > 127 ? data[2] - 256 : data[2];
-        interpreted.fields.push({ name: "ΔX", raw: `0x${data[1].toString(16).padStart(2, "0")}`, value: `${dx > 0 ? "+" : ""}${dx} px` });
-        interpreted.fields.push({ name: "ΔY", raw: `0x${data[2].toString(16).padStart(2, "0")}`, value: `${dy > 0 ? "+" : ""}${dy} px` });
+        interpreted.fields.push({dx : dx, dy : dy});
     }
     if (data.length >= 4) {
         const wheel = data[3] > 127 ? data[3] - 256 : data[3];
         if (wheel !== 0) {
-            interpreted.fields.push({ name: "Wheel", raw: `0x${data[3].toString(16).padStart(2, "0")}`, value: `${wheel > 0 ? "↑" : "↓"} ${Math.abs(wheel)}` });
+            interpreted.fields.push({ name: "Wheel", value: wheel});
         }
     }
 
-    interpreted.hex = Array.from(data).map(b => b.toString(16).padStart(2, "0")).join(" ");
     return interpreted;
 }
 
 function transformKeyboardData(data) {
-    const interpreted = { type: "keyboard_data", fields: [] };
+    const interpreted = { type: "keyboard", fields: [] };
 
     if (data.length >= 1) {
         const mods = data[0];
@@ -73,9 +69,7 @@ function transformKeyboardData(data) {
         if (mods & 0x80) modNames.push("R-Meta");
         interpreted.fields.push({
             name: "Modifiers",
-            raw: `0x${mods.toString(16).padStart(2, "0")}`,
-            value: modNames.length ? modNames.join(" + ") : "None",
-            bits: mods.toString(2).padStart(8, "0"),
+            value: modNames.length ? modNames.join(" + ") : "None"
         });
     }
 
@@ -83,18 +77,15 @@ function transformKeyboardData(data) {
     for (let i = 2; i < Math.min(data.length, 8); i++) {
         if (data[i] !== 0) {
             keycodes.push({
-                raw: `0x${data[i].toString(16).padStart(2, "0")}`,
                 key: HID_KEYCODES[data[i]] || `Unknown(${data[i]})`,
             });
         }
     }
     interpreted.fields.push({
         name: "Keys Pressed",
-        raw: keycodes.map(k => k.raw).join(", ") || "0x00",
-        value: keycodes.map(k => k.key).join(" + ") || "None",
+        value: keycodes.map(k => k.key).join(" + ") || "None"
     });
 
-    interpreted.hex = Array.from(data).map(b => b.toString(16).padStart(2, "0")).join(" ");
     return interpreted;
 }
 
@@ -122,20 +113,9 @@ for (let i = 0; i < filteredDevices.length; i++) {
 
         let type = filteredDevices[i].usage;
 
-        if (type === 2) {
-            type = 'mouse';
-        } else if (type === 6) {
-            type = 'keyboard';
-        }
-
         device.on('data', (data) => {
-            if (type === 'mouse') {
-                data = transformMouseData(data);
-            } else if (type === 'keyboard') {
-                data = transformKeyboardData(data);
-            }
-
-            deviceData[i] = { data: data, type: type };
+            data = type === 2 ? transformMouseData(data) : type === 6 ? transformKeyboardData(data) : data;
+            deviceData[i] = data;
         });
         device.on('error', (error) => {
             console.error(`Device error ${vendorID}:${productID}:`, error.message);
