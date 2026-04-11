@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             devices.forEach(device => {
                 const option = document.createElement("option");
-                option.value = `${device.vendorId}:${device.productId}`;
+                option.value = JSON.stringify(device);
                 option.textContent = `${device.vendorId}:${device.productId}`;
 
                 if (device.usage === 6)
@@ -40,8 +40,8 @@ async function log(text) {
 async function save() {
     log("Saving KBM data...");
 
-    const keyboard = document.getElementById("keyboard").value;
-    const mouse = document.getElementById("mouse").value;
+    const keyboard = JSON.parse(document.getElementById("keyboard").value);
+    const mouse = JSON.parse(document.getElementById("mouse").value);
     browser.runtime.sendMessage({ message: "SAVE", data: { keyboard, mouse } });
 }
 
