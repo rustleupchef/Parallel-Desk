@@ -2,10 +2,15 @@ let enabled = false;
 let keyboard = null;
 let mouse = null;
 
-browser.runtime.onMessage.addListener((msg) => {
+browser.runtime.onMessage.addListener(async (msg) => {
     if (msg.message === "TOGGLE") {
         enabled = !enabled;
         console.log("Enabled:", enabled);
+
+        const tabs = await browser.tabs.query({ active: true, currentWindow: true });
+        if (tabs[0]) {
+            browser.tabs.sendMessage(tabs[0].id, { message: "ENABLED", enabled });
+        }
     }
     
     if (msg.message === "SAVE") {
