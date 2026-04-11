@@ -1,28 +1,51 @@
-const devices = [];
+let devices = [];
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    log("Popup loaded, fetching devices...");
     const xhr = new XMLHttpRequest();
-    xhr.open('GET', 'http://localhost:3000/devices', true);
-    xhr.onload = function() {
-        if (this.status === 200) {
-            devices = JSON.parse(this.responseText);
+    xhr.open('GET', 'http://localhost:3000/devices');
+    xhr.onload = async function () {
+
+        if (xhr.status === 200 && xhr.readyState === 4) {
+            devices = JSON.parse(xhr.responseText);
             const mouseSelect = document.getElementById("mouse");
             const keyboardSelect = document.getElementById("keyboard");
+
 
             devices.forEach(device => {
                 const option = document.createElement("option");
                 option.value = `${device.vendorId}:${device.productId}`;
                 option.textContent = `${device.vendorId}:${device.productId}`;
-                mouseSelect.appendChild(option);
-                keyboardSelect.appendChild(option.cloneNode(true));
+
+                if (device.usage === 6)
+                    keyboardSelect.appendChild(option);
+
+                if (device.usage === 2)
+                    mouseSelect.appendChild(option);
             });
         }
     };
     xhr.send();
+
+    document.getElementById("save-button").addEventListener("click", save);
+    document.getElementById("toggle-button").addEventListener("click", toggle);
 });
 
-function save() {
-    const endpoint = document.getElementById("endpoint").value;
+async function log(text) {
+    let tabs = await browser.tabs.query({ active: true, currentWindow: true });
+    let port = browser.tabs.connect(tabs[0].id, { name: "popup-port" });
+    port.postMessage({ message: "LOG", data: text });
+}
+
+async function save() {
+    log("Saving KBM data...");
+
     const keyboard = document.getElementById("keyboard").value;
     const mouse = document.getElementById("mouse").value;
+    browser.runtime.sendMessage({ message: "SAVE", data: { keyboard, mouse } });
+}
+
+async function toggle() {
+    log("Toggling enabled state...");
+    browser.runtime.sendMessage({ message: "TOGGLE" });
 }

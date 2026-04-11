@@ -1,7 +1,6 @@
 body {
     display: flex;
     flex-direction: column;
-    margin: 0;
     padding: 12px;
     background-color: #282c34;
     color: #abb2bf;
@@ -10,7 +9,8 @@ body {
     line-height: 1.4;
 }
 
-input {
+select {
+    margin: 10px;
     background-color: #3d424e;
     color: #abb2bf;
     border-radius: 6px;
@@ -21,6 +21,7 @@ input {
 }
 
 button {
+    margin: 10px;
     background-color: #61afef;
     color: #282c34;
     border: none;
