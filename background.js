@@ -13,7 +13,7 @@ browser.runtime.onMessage.addListener(async (msg) => {
             browser.tabs.sendMessage(tabs[0].id, { message: "ENABLED", enabled });
         }
     }
-    
+
     if (msg.message === "SAVE") {
         keyboard = msg.data.keyboard;
         mouse = msg.data.mouse;
@@ -25,11 +25,10 @@ browser.runtime.onMessage.addListener(async (msg) => {
 setInterval(async () => {
     if (!enabled) return;
     if (!keyboard || !mouse) return;
-       try {
+    try {
         const res = await fetch('http://localhost:3000/data');
         const devices = await res.json();
         const filtered = devices.filter(device => {
-            console.log("Checking device:", device);
             if (!device) {
                 console.log("Is null");
                 return false;
@@ -43,15 +42,12 @@ setInterval(async () => {
                 device.data.fields[1].dy = device.data.fields[1].dy * speed;
                 return device.vendorID == mouse.vendorId && device.productID == mouse.productId;
             }
-
-            console.log("How did we get here?");
-
             return false;
         });
 
         const tabs = await browser.tabs.query({ active: true, currentWindow: true });
         if (tabs[0]) {
-            browser.tabs.sendMessage(tabs[0].id, { message: "KBM_DATA", data : filtered });
+            browser.tabs.sendMessage(tabs[0].id, { message: "KBM_DATA", data: filtered });
         }
     } catch (e) {
         console.error("Error fetching KBM data:", e);
