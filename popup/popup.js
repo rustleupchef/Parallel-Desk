@@ -42,7 +42,8 @@ async function save() {
 
     const keyboard = JSON.parse(document.getElementById("keyboard").value);
     const mouse = JSON.parse(document.getElementById("mouse").value);
-    browser.runtime.sendMessage({ message: "SAVE", data: { keyboard, mouse } });
+    const speed = document.getElementById("speed").value;
+    browser.runtime.sendMessage({ message: "SAVE", data: { keyboard, mouse, speed } });
 }
 
 async function toggle() {

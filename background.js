@@ -1,6 +1,7 @@
 let enabled = false;
 let keyboard = null;
 let mouse = null;
+let speed = null;
 
 browser.runtime.onMessage.addListener(async (msg) => {
     if (msg.message === "TOGGLE") {
@@ -16,6 +17,7 @@ browser.runtime.onMessage.addListener(async (msg) => {
     if (msg.message === "SAVE") {
         keyboard = msg.data.keyboard;
         mouse = msg.data.mouse;
+        speed = msg.data.speed;
         console.log("Saved KBM data:", { keyboard, mouse });
     }
 });
@@ -34,15 +36,11 @@ setInterval(async () => {
             }
 
             if (device.data.type === "keyboard") {
-                console.log("Incorrect Keyboard");
-                console.log("Device:", device);
-                console.log("Keyboard:", keyboard);
                 return device.vendorID == keyboard.vendorId && device.productID == keyboard.productId;
             }
             if (device.data.type === "mouse") {
-                console.log("Incorrect Mouse");
-                console.log("Device:", device);
-                console.log("Mouse:", mouse);
+                device.data.fields[1].dx = device.data.fields[1].dx * speed;
+                device.data.fields[1].dy = device.data.fields[1].dy * speed;
                 return device.vendorID == mouse.vendorId && device.productID == mouse.productId;
             }
 
