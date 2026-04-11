@@ -41,12 +41,12 @@ function transformMouseData(data) {
     if (data.length >= 3) {
         const dx = data[1] > 127 ? data[1] - 256 : data[1];
         const dy = data[2] > 127 ? data[2] - 256 : data[2];
-        interpreted.fields.push({dx : dx, dy : dy});
+        interpreted.fields.push({ dx: dx, dy: dy });
     }
     if (data.length >= 4) {
         const wheel = data[3] > 127 ? data[3] - 256 : data[3];
         if (wheel !== 0) {
-            interpreted.fields.push({ name: "Wheel", value: wheel});
+            interpreted.fields.push({ name: "Wheel", value: wheel });
         }
     }
 
@@ -115,7 +115,7 @@ for (let i = 0; i < filteredDevices.length; i++) {
 
         device.on('data', (data) => {
             data = type === 2 ? transformMouseData(data) : type === 6 ? transformKeyboardData(data) : data;
-            deviceData[i] = {vendorID, productID, data};
+            deviceData[i] = { vendorID, productID, data };
         });
         device.on('error', (error) => {
             console.error(`Device error ${vendorID}:${productID}:`, error.message);
