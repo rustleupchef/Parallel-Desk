@@ -35,7 +35,7 @@ function transformMouseData(data) {
         const pressed = MOUSE_BUTTONS.filter((_, i) => buttons & (1 << i));
         interpreted.fields.push({
             name: "Buttons",
-            value: pressed.length ? pressed.join(" + ") : "None",
+            value: pressed.length ? pressed : [],
         });
     }
     if (data.length >= 3) {
@@ -69,7 +69,7 @@ function transformKeyboardData(data) {
         if (mods & 0x80) modNames.push("R-Meta");
         interpreted.fields.push({
             name: "Modifiers",
-            value: modNames.length ? modNames.join(" + ") : "None"
+            value: modNames.length ? modNames : []
         });
     }
 
@@ -83,7 +83,7 @@ function transformKeyboardData(data) {
     }
     interpreted.fields.push({
         name: "Keys Pressed",
-        value: keycodes.map(k => k.key).join(" + ") || "None"
+        value: keycodes.map(k => k.key) || []
     });
 
     return interpreted;
@@ -115,7 +115,7 @@ for (let i = 0; i < filteredDevices.length; i++) {
 
         device.on('data', (data) => {
             data = type === 2 ? transformMouseData(data) : type === 6 ? transformKeyboardData(data) : data;
-            deviceData[i] = data;
+            deviceData[i] = {vendorID, productID, data};
         });
         device.on('error', (error) => {
             console.error(`Device error ${vendorID}:${productID}:`, error.message);
